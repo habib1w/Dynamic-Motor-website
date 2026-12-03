@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynamic Motors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: workshop job-card — bold red hero band, ruled service sheet, booking slip */
+:root{
+  --bg:#ffffff; --fg:#17141a; --muted:#6b6470; --line:#e7e2e4; --soft:#fbf5f5;
+  --red:#d7192a; --red-ink:#b3101f; --on-red:#ffffff;
+  --display:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141113; --fg:#f5eff0; --muted:#a79da2; --line:#2e272b; --soft:#1d181b;
+  --red:#e8293a; --red-ink:#ff5b68; --on-red:#ffffff; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141113; --fg:#f5eff0; --muted:#a79da2; --line:#2e272b; --soft:#1d181b;
+  --red:#e8293a; --red-ink:#ff5b68; --on-red:#ffffff; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--body);margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px}
+h1,h2,h3{font-family:var(--display);text-transform:uppercase;line-height:.95;margin:0;text-wrap:balance}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.label{font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* Header */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand svg{flex:none}
+.brand b{font:900 26px/1 var(--display);letter-spacing:.02em;text-transform:uppercase}
+.brand b span{color:var(--red)}
+.links{display:flex;gap:24px;align-items:center;font-weight:500;font-size:15px}
+.links a{text-decoration:none}
+.links a:hover{color:var(--red-ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--red);color:var(--on-red);border:0;border-radius:4px;padding:12px 20px;font:600 15px/1 var(--body);text-decoration:none;cursor:pointer;transition:background .15s}
+.btn:hover{background:var(--red-ink)}
+.btn.ghost{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 2px var(--fg)}
+.btn.ghost:hover{background:var(--fg);color:var(--bg)}
+@media (max-width:760px){.links a:not(.btn){display:none}}
+
+/* Hero */
+.hero{background:var(--red);color:var(--on-red);overflow:hidden;position:relative}
+.hero .wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;padding-block:72px 64px;align-items:end;position:relative}
+.hero h1{font-size:clamp(56px,10vw,128px);font-weight:900;letter-spacing:-.01em}
+.hero h1 em{font-style:normal;display:block;-webkit-text-stroke:2px var(--on-red);color:transparent}
+.hero p{font-size:18px;max-width:42ch;margin:24px 0 32px;opacity:.95}
+.hero .label{color:var(--on-red);opacity:.85}
+.hero .btn{background:var(--on-red);color:var(--red-ink)}
+.hero .btn:hover{background:#ffe9eb}
+.hero .btn.ghost{background:transparent;color:var(--on-red);box-shadow:inset 0 0 0 2px var(--on-red)}
+.hero .btn.ghost:hover{background:rgba(255,255,255,.14)}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.gauge{justify-self:end;width:100%;max-width:360px}
+.gauge svg{width:100%;height:auto;display:block}
+.needle{transform-origin:150px 150px;transform:rotate(-20deg);animation:rev 1.6s cubic-bezier(.3,1.4,.5,1) .2s both}
+@keyframes rev{0%{transform:rotate(-120deg)}60%{transform:rotate(70deg)}100%{transform:rotate(-20deg)}}
+@media (prefers-reduced-motion:reduce){.needle{animation:none}}
+.stripe{height:14px;background:repeating-linear-gradient(-45deg,var(--fg) 0 14px,var(--bg) 14px 28px)}
+@media (max-width:820px){.hero .wrap{grid-template-columns:1fr;padding-block:48px}.gauge{justify-self:start;max-width:260px}}
+
+/* Facts strip */
+.facts{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.facts div{padding:22px 20px;border-right:1px solid var(--line);display:grid;gap:6px}
+.facts div:last-child{border-right:0}
+.facts strong{font:700 30px/1 var(--display);text-transform:uppercase}
+@media (max-width:760px){.facts{grid-template-columns:1fr 1fr}.facts div:nth-child(2){border-right:0}.facts div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+
+/* Services */
+section{padding-block:88px}
+.head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:40px}
+.head h2{font-size:clamp(44px,6vw,72px);font-weight:900}
+.head h2 span{color:var(--red)}
+.head p{max-width:44ch;color:var(--muted);margin:0}
+.sheet{border-top:3px solid var(--fg)}
+.row{display:grid;grid-template-columns:90px 1.1fr 1.6fr auto;gap:24px;align-items:center;padding-block:28px;border-bottom:1px solid var(--line);transition:background .15s}
+.row:hover{background:var(--soft)}
+.code{font:500 13px/1 var(--mono);color:var(--red-ink);letter-spacing:.06em}
+.row h3{font-size:34px;font-weight:700}
+.row p{margin:0;color:var(--muted);min-width:0}
+.row ul{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.row li{font:500 12px/1 var(--mono);border:1px solid var(--line);border-radius:3px;padding:6px 8px;color:var(--fg)}
+.row .go{font-weight:600;text-decoration:none;white-space:nowrap;color:var(--red-ink)}
+.row .go:hover{text-decoration:underline}
+@media (max-width:820px){.row{grid-template-columns:1fr;gap:10px;padding-inline:4px}.row h3{font-size:30px}}
+
+/* Why */
+.why{background:var(--soft);border-block:1px solid var(--line)}
+.why .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.why h3{font-size:28px;margin:14px 0 10px}
+.why p{margin:0;color:var(--muted)}
+.why svg{color:var(--red)}
+@media (max-width:820px){.why .grid{grid-template-columns:1fr;gap:28px}}
+
+/* Booking */
+.book .wrap{display:grid;grid-template-columns:1fr 1.2fr;gap:56px;align-items:start}
+.book h2{font-size:clamp(44px,6vw,72px);font-weight:900}
+.book h2 span{color:var(--red)}
+.book .intro p{color:var(--muted);max-width:40ch}
+.contact{display:grid;gap:14px;margin-top:28px}
+.contact div{display:grid;gap:4px}
+.contact strong{font-size:17px}
+.slip{border:2px solid var(--fg);border-radius:6px;padding:28px;display:grid;gap:18px;background:var(--bg);position:relative}
+.slip .top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed var(--line);padding-bottom:14px}
+.slip .top b{font:700 22px/1 var(--display);text-transform:uppercase}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:grid;gap:6px;min-width:0}
+.field.full{grid-column:1/-1}
+label{font-weight:600;font-size:14px}
+input,select,textarea{font:inherit;font-size:15px;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:4px;padding:11px 12px;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red)}
+.reg{font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;background:#ffd400;color:#111;border-color:#e0b900;font-weight:500}
+textarea{resize:vertical;min-height:90px}
+.done{border-left:4px solid var(--red);background:var(--soft);padding:12px 14px;border-radius:0 4px 4px 0}
+@media (max-width:820px){.book .wrap{grid-template-columns:1fr;gap:36px}.fields{grid-template-columns:1fr}.slip{padding:20px}}
+
+footer{background:var(--fg);color:var(--bg);padding-block:36px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+footer .label{color:var(--bg);opacity:.7}
+footer b{font:900 22px/1 var(--display);text-transform:uppercase}
+footer b span{color:var(--red)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="Dynamic Motors home">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="none" stroke="var(--red)" stroke-width="4"/><path d="M17 17 L26 9" stroke="var(--fg)" stroke-width="4" stroke-linecap="round"/><circle cx="17" cy="17" r="3.5" fill="var(--fg)"/></svg>
+      <b>Dynamic <span>Motors</span></b>
+    </a>
+    <nav class="links">
+      <a href="#services">Services</a>
+      <a href="#why">Why us</a>
+      <a href="#book">Contact</a>
+      <a class="btn" href="#book">Book a service</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" style="padding:0">
+    <div class="wrap">
+      <div>
+        <div class="label">Car servicing &amp; repair garage</div>
+        <h1 style="margin-top:16px">Keep it<em>moving.</em></h1>
+        <p>Diagnostics, repairs, welding, air con and more, all under one roof. Honest quotes before any work starts, and your car back when we say it will be.</p>
+        <div class="ctas">
+          <a class="btn" href="#book">Book a service</a>
+          <a class="btn ghost" href="#services">See our services</a>
+        </div>
+      </div>
+      <div class="gauge" aria-hidden="true">
+        <svg viewBox="0 0 300 220">
+          <path d="M40 170 A115 115 0 1 1 260 170" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="18" stroke-linecap="round"/>
+          <path d="M220 72 A115 115 0 0 1 260 170" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round"/>
+          <g fill="#ffffff" font-family="IBM Plex Mono, monospace" font-size="14" text-anchor="middle">
+            <text x="52" y="128">1</text><text x="80" y="68">2</text><text x="150" y="44">4</text><text x="220" y="68">6</text><text x="248" y="128">8</text>
+          </g>
+          <g class="needle"><line x1="150" y1="150" x2="150" y2="62" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/></g>
+          <circle cx="150" cy="150" r="14" fill="#ffffff"/>
+          <text x="150" y="200" fill="#ffffff" font-family="IBM Plex Mono, monospace" font-size="12" letter-spacing="2" text-anchor="middle">RPM × 1000</text>
+        </svg>
+      </div>
+    </div>
+    <div class="stripe"></div>
+  </section>
+
+  <div class="wrap">
+    <div class="facts">
+      <div><span class="label">Services</span><strong>6 in-house</strong></div>
+      <div><span class="label">Quotes</span><strong>Free &amp; upfront</strong></div>
+      <div><span class="label">Vehicles</span><strong>All makes</strong></div>
+      <div><span class="label">Trade</span><strong>Job work welcome</strong></div>
+    </div>
+  </div>
+
+  <section id="services">
+    <div class="wrap">
+      <div class="head">
+        <h2>Our <span>services</span></h2>
+        <p>Every job starts with a check and a clear quote. Pick a service below or tell us the symptom and we'll find the cause.</p>
+      </div>
+      <div class="sheet">
+        <div class="row">
+          <span class="code">DM-01</span>
+          <h3>Diagnostic services</h3>
+          <div><p>Warning light on or something feels wrong? We plug in, read the fault codes and trace the problem to its source.</p><ul><li>Engine management</li><li>Fault code reading</li><li>ABS &amp; airbag</li></ul></div>
+          <a class="go" href="#book" data-service="Diagnostic services">Book →</a>
+        </div>
+        <div class="row">
+          <span class="code">DM-02</span>
+          <h3>Repairs &amp; maintenance</h3>
+          <div><p>Interim and full servicing, brakes, clutches, suspension and engine work, all to manufacturer schedules.</p><ul><li>Servicing</li><li>Brakes</li><li>Clutch</li><li>Suspension</li></ul></div>
+          <a class="go" href="#book" data-service="Repairs and maintenance">Book →</a>
+        </div>
+        <div class="row">
+          <span class="code">DM-03</span>
+          <h3>Fitting services</h3>
+          <div><p>Tyres, batteries, exhausts and parts fitted properly, including parts you've sourced yourself.</p><ul><li>Tyres</li><li>Batteries</li><li>Exhausts</li><li>Customer parts</li></ul></div>
+          <a class="go" href="#book" data-service="Fitting services">Book →</a>
+        </div>
+        <div class="row">
+          <span class="code">DM-04</span>
+          <h3>Welding services</h3>
+          <div><p>Structural and cosmetic welding, from sills and floor pans to exhaust and bracket repairs.</p><ul><li>MIG welding</li><li>Sills &amp; chassis</li><li>Exhaust repairs</li></ul></div>
+          <a class="go" href="#book" data-service="Welding services">Book →</a>
+        </div>
+        <div class="row">
+          <span class="code">DM-05</span>
+          <h3>AC services</h3>
+          <div><p>Air con not blowing cold? We test for leaks, re-gas and repair the system so it works all year.</p><ul><li>Re-gas</li><li>Leak testing</li><li>Compressor repairs</li></ul></div>
+          <a class="go" href="#book" data-service="AC services">Book →</a>
+        </div>
+        <div class="row">
+          <span class="code">DM-06</span>
+          <h3>Job work</h3>
+          <div><p>One-off and contract work for trade customers, fleets and other garages. Tell us the job and we'll quote it.</p><ul><li>Trade &amp; fleet</li><li>Garage overflow</li><li>Custom jobs</li></ul></div>
+          <a class="go" href="#book" data-service="Job work">Book →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="why" class="why">
+    <div class="wrap grid">
+      <div>
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>
+        <h3>Quote first, work second</h3>
+        <p>You approve the price before we pick up a spanner. No surprise extras on collection.</p>
+      </div>
+      <div>
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <h3>Back on the road fast</h3>
+        <p>Most diagnostics and fitting jobs are done the same day. We'll tell you a time and stick to it.</p>
+      </div>
+      <div>
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>
+        <h3>All makes, all jobs</h3>
+        <p>From a quick bulb to a full weld repair, one garage handles the lot, for drivers and trade alike.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="book" class="book">
+    <div class="wrap">
+      <div class="intro">
+        <h2>Book your <span>car in</span></h2>
+        <p>Send us a few details and we'll call you back to confirm a time and give you a quote.</p>
+        <div class="contact">
+          <div><span class="label">Phone</span><strong>[Your phone number]</strong></div>
+          <div><span class="label">Address</span><strong>[Your garage address]</strong></div>
+          <div><span class="label">Opening hours</span><strong>[Mon–Fri, Sat hours]</strong></div>
+        </div>
+      </div>
+
+      <form class="slip" id="bookForm" novalidate>
+        <div class="top"><b>Booking slip</b><span class="label" id="slipNo">No. DM-0000</span></div>
+        <div class="fields">
+          <div class="field"><label for="name">Your name</label><input id="name" name="name" required autocomplete="name"></div>
+          <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" required autocomplete="tel"></div>
+          <div class="field"><label for="reg">Registration</label><input id="reg" class="reg" name="reg" placeholder="AB12 CDE" maxlength="8" required></div>
+          <div class="field"><label for="date">Preferred date</label><input id="date" name="date" type="date"></div>
+          <div class="field full"><label for="service">Service</label>
+            <select id="service" name="service">
+              <option>Diagnostic services</option><option>Repairs and maintenance</option><option>Fitting services</option><option>Welding services</option><option>AC services</option><option>Job work</option>
+            </select>
+          </div>
+          <div class="field full"><label for="notes">What's the problem?</label><textarea id="notes" name="notes" placeholder="E.g. engine light came on, grinding noise when braking"></textarea></div>
+        </div>
+        <button class="btn" type="submit">Request booking</button>
+        <div class="done" id="done" hidden></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <b>Dynamic <span>Motors</span></b>
+    <span class="label">© 2026 Dynamic Motors · Car servicing &amp; repair</span>
+  </div>
+</footer>
+
+<script>
+const sel = document.getElementById('service');
+document.querySelectorAll('[data-service]').forEach(a => a.addEventListener('click', () => { sel.value = a.dataset.service; }));
+const slip = 'DM-' + String(Math.floor(1000 + Math.random()*9000));
+document.getElementById('slipNo').textContent = 'No. ' + slip;
+const reg = document.getElementById('reg');
+reg.addEventListener('input', () => { reg.value = reg.value.toUpperCase(); });
+document.getElementById('bookForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, done = document.getElementById('done');
+  const missing = ['name','phone','reg'].filter(id => !f[id].value.trim());
+  if (missing.length) {
+    done.textContent = 'Please add your ' + missing.map(m => m === 'reg' ? 'registration' : m).join(', ') + ' so we can confirm your booking.';
+  } else {
+    done.textContent = 'Thanks ' + f.name.value.trim().split(' ')[0] + '. Your request for ' + sel.value.toLowerCase() + ' on ' + f.reg.value + ' is noted as ' + slip + '. This demo form isn\'t connected yet, so link it to email or a booking tool before going live.';
+  }
+  done.hidden = false;
+});
+</script>
+
+</body>
+</html>
